@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+.DS_Store
+
+# Gradle
+apps/api/.gradle/
+apps/api/build/
+.idea/
+*.iml
+
+# Cloudflare
+.wrangler/

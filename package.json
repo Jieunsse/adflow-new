@@ -1,0 +1,10 @@
+{
+  "name": "adflow",
+  "private": true,
+  "packageManager": "pnpm@10.23.0",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "contracts:generate": "pnpm --filter @adflow/contracts generate"
+  }
+}

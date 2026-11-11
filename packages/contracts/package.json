@@ -1,0 +1,14 @@
+{
+  "name": "@adflow/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./types.ts"
+  },
+  "scripts": {
+    "generate": "curl -sf http://localhost:8080/api/openapi -o openapi.json && openapi-typescript openapi.json -o types.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  }
+}

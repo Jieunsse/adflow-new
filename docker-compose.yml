@@ -1,0 +1,15 @@
+# 로컬 개발용 Postgres. 배포용 구성은 deploy/ 에 따로 둔다.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: adflow
+      POSTGRES_USER: adflow
+      POSTGRES_PASSWORD: adflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: adflow-api
+  datasource:
+    url: ${ADFLOW_DB_URL:jdbc:postgresql://localhost:5432/adflow}
+    username: ${ADFLOW_DB_USER:adflow}
+    password: ${ADFLOW_DB_PASSWORD:adflow}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # 스키마는 Flyway 가 소유한다. 엔티티와 어긋나면 기동이 실패한다.
+      ddl-auto: validate
+  jackson:
+    default-property-inclusion: non_null
+
+springdoc:
+  api-docs:
+    path: /api/openapi
+
+management:
+  endpoints:
+    web:
+      base-path: /api/actuator
+      exposure:
+        include: health
+
+adflow:
+  # 외부 연동 구현 선택. 1차는 mock 만 있다. 실제 구현을 넣으면 real 로 바꾼다.
+  integrations:
+    meta: mock
+    ai: mock
