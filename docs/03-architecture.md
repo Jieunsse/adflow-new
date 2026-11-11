@@ -28,7 +28,7 @@ Cloudflare Pages  ── 정적 화면 파일 (Next.js 정적 내보내기)
 Cloudflare Pages용 Next.js 어댑터(`next-on-pages`)는 2025년 9월에 보관 처리됐다. Cloudflare는 이제 OpenNext + Workers를 권한다. Workers로 가면 주소가 `*.workers.dev`가 된다.
 `*.pages.dev`로 배포하려면 정적 내보내기가 가장 단순하고 오래 가는 방법이다. 화면이 모두 로그인 뒤 대시보드라서 서버 렌더링이 필요 없다.
 
-정적 내보내기의 제약이 하나 있다. `/experiments/[id]` 같은 동적 경로는 빌드할 때 모든 ID를 알아야 한다. 그래서 상세 화면은 `/experiments/detail?id=...`처럼 쿼리로 ID를 받는다.
+정적 내보내기의 제약이 하나 있다. `/experiments/[id]` 같은 동적 경로는 빌드할 때 모든 ID를 알아야 한다. 그래서 상세 화면은 `/app/experiments/detail?id=...`처럼 쿼리로 ID를 받는다.
 
 ## 1-1. 외부 연동은 목업으로 시작한다
 
@@ -157,8 +157,9 @@ jobs              종류, 대상 ID, 상태, 시도 횟수, 다음 실행 시각
 adflow-new/
   apps/
     web/                Next.js
-      app/              화면 라우트
-      src/              기능별 컴포넌트·훅
+      src/app/          화면 라우트. 공개 페이지는 루트, 로그인 뒤 화면은 /app 아래
+      src/features/     기능별 컴포넌트·훅
+      functions/        Cloudflare Pages Function (/api 프록시)
     api/                Spring Boot
       src/main/java/dev/adflow/
         workspace/ brand/ experiment/ learning/ creative/ meta/ job/ demo/
@@ -179,3 +180,55 @@ adflow-new/
 | 프론트 배포 | Cloudflare Pages(`*.pages.dev`), Next.js 정적 내보내기 |
 | Java 패키지 | `dev.adflow` |
 | 웹 폴더 구조 | `src/features/<기능>` 하나로 단순하게 간다. FSD 층 나누기는 하지 않는다 |
+| 모니터링 | GA4와 Microsoft Clarity를 붙인다 (11장) |
+| SEO | 공개 페이지만 검색에 노출하고, 로그인 뒤 화면은 `/app` 아래에 두고 막는다 (11장) |
+
+## 11. 모니터링과 SEO
+
+### 11-1. 주소를 두 영역으로 나눈다
+
+| 영역 | 주소 | 검색 노출 | 예시 |
+|---|---|---|---|
+| 공개 페이지 | 루트 | 노출한다 | `/` 소개, `/privacy`, `/terms` |
+| 앱 화면 | `/app/*` | 막는다 | `/app/home`, `/app/experiments`, `/app/experiments/detail?id=...` |
+
+- 주소만 보고 영역이 갈리니까 `robots.txt` 한 줄(`Disallow: /app/`)로 앱 화면 전체를 막을 수 있다.
+- 앱 화면 레이아웃에는 `noindex`도 함께 넣는다. 다른 사이트에 링크가 걸려도 검색 결과에 뜨지 않게 하기 위해서다.
+- GA4에서도 주소 앞부분으로 「방문자가 본 소개 페이지」와 「사용자가 쓴 앱 화면」을 쉽게 나눠 볼 수 있다.
+
+### 11-2. SEO 기본값
+
+- 루트 레이아웃 메타데이터에 사이트 주소(`metadataBase`), 제목 틀(`%s | AdFlow`), 설명, Open Graph(공유 미리보기), 언어(`ko_KR`)를 넣는다.
+- `robots.txt`와 `sitemap.xml`은 Next.js 파일 규칙(`robots.ts`·`sitemap.ts`)으로 만든다. 정적 내보내기에서도 빌드할 때 파일로 나온다.
+- Google Search Console과 네이버 서치어드바이저 소유 확인 값은 환경변수로 받는다. 값이 없으면 태그를 넣지 않는다.
+- 공유 미리보기 이미지(`opengraph-image`)와 소개 페이지 문구는 소개 페이지 디자인이 나오면 만든다.
+- 정적 내보내기라서 공개 페이지는 처음부터 HTML로 나온다. 검색 로봇이 자바스크립트를 실행하지 않아도 내용을 읽을 수 있다.
+
+### 11-3. GA4와 Clarity
+
+| 도구 | 보는 것 |
+|---|---|
+| GA4 | 방문·유입 경로, 핵심 흐름 단계별 이탈 (아래 이벤트) |
+| Clarity | 화면 녹화와 히트맵. 사용자가 어디서 헤매는지 본다 |
+
+- 두 스크립트 모두 측정 ID 환경변수(`NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_CLARITY_ID`)가 있을 때만 넣는다. 로컬 개발에서는 값을 비워 두니 기록이 섞이지 않는다.
+- 정적 내보내기라서 이 값은 빌드할 때 화면 파일에 박힌다. Cloudflare Pages 빌드 환경변수에 넣는다.
+- 화면 이동은 GA4의 기본 기능(브라우저 기록 변화 감지)이 페이지 조회로 잡는다. 따로 코드를 넣지 않는다.
+
+**핵심 흐름 이벤트** (기능을 만들 때 함께 넣는다)
+
+| 이벤트 | 언제 |
+|---|---|
+| `demo_start` | 「데모로 둘러보기」를 눌렀을 때 |
+| `experiment_create` | 실험 초안을 저장했을 때 |
+| `experiment_launch` | 게재하기를 눌렀을 때 |
+| `verdict_confirm` | 판정을 확정했을 때 |
+| `next_experiment_accept` | 제안된 다음 실험을 승인했을 때 |
+
+`demo_start`부터 `experiment_launch`까지 걸린 시간이 02 문서의 「첫 게재까지 10분」 목표를 재는 기준이다.
+
+**개인정보**
+
+- 이벤트에 이메일·이름·광고 카피 같은 사용자 입력값을 넣지 않는다. ID는 내부 UUID만 쓴다.
+- Clarity는 입력창을 기본으로 가린다. 브랜드 정보·카피처럼 사용자가 입력한 내용이 화면에 보이는 영역에는 `data-clarity-mask="true"`를 붙인다.
+- 개인정보 처리방침(`/privacy`)에 GA4·Clarity 사용과 쿠키 수집을 적는다.
