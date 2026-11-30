@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.adflow.creative.CopyWriter;
 import dev.adflow.meta.MetaAdsGateway;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,6 +15,7 @@ import org.springframework.context.annotation.Import;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** Flyway 스키마가 실제 Postgres 에 적용되고, 목업 연동이 연결되는지 확인한다. Docker 가 필요하다. */
+@Tag("docker")
 @SpringBootTest
 @Import(ApiApplicationTests.Containers.class)
 class ApiApplicationTests {

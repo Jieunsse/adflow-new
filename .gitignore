@@ -13,3 +13,11 @@ apps/api/build/
 
 # Cloudflare
 .wrangler/
+
+# Playwright
+apps/web/playwright-report/
+apps/web/test-results/
+
+# Codex 지시서 (CLAUDE.md 참고)
+tmp/
+.claude/worktrees/

@@ -39,8 +39,11 @@ http://localhost:3000 에서 「API 연결: UP」이 보이면 웹 → Spring �
 | `pnpm contracts:generate` | API 계약 타입 다시 만들기 (Spring이 떠 있어야 해요) |
 | `pnpm --filter web typecheck` | 웹 타입 검사 |
 | `pnpm --filter web lint` | 웹 린트 |
+| `pnpm --filter web test` | 웹 단위 테스트 (Vitest) |
+| `pnpm --filter web e2e` | 웹 흐름 테스트 (Playwright). Docker가 필요해요(새 Postgres 컨테이너를 띄워요). 처음 한 번은 `pnpm --filter web exec playwright install chromium` |
 | `pnpm build` | 웹 정적 빌드 (`apps/web/out`) |
 | `cd apps/api && ./gradlew test` | API 테스트 (Docker 필요. Testcontainers로 Postgres를 띄워요) |
+| `cd apps/api && ./gradlew test -PnoDocker` | Docker가 필요한 `@Tag("docker")` 테스트를 뺀 API 테스트 |
 
 ## 외부 연동은 지금 전부 목업이에요
 

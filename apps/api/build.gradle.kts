@@ -42,5 +42,8 @@ dependencies {
 }
 
 tasks.withType<Test> {
-	useJUnitPlatform()
+	// -PnoDocker: Docker가 없는 곳(Codex 샌드박스)에서 @Tag("docker") 테스트를 뺀다. 빠진 테스트는 통과가 아니다.
+	useJUnitPlatform {
+		if (project.hasProperty("noDocker")) excludeTags("docker")
+	}
 }

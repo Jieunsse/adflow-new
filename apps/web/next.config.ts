@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   ...(isDev
     ? {
         async rewrites() {
-          return [{ source: "/api/:path*", destination: "http://localhost:8080/api/:path*" }];
+          return [{ source: "/api/:path*", destination: `${process.env.API_ORIGIN ?? "http://localhost:8080"}/api/:path*` }];
         },
       }
     : { output: "export" }),
