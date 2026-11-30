@@ -27,7 +27,7 @@ Claude(Sonnet)  티켓마다 지시서
 Luna            T1 구현 + 기본 검증
 Terra           T1 리뷰 → 지적이 있으면 Luna가 고치고 Terra가 다시 리뷰 → T1 통과
 Claude(Sonnet)  화면을 바꾼 티켓이면 pnpm build만 돌림
-                (T2, T3도 같은 순서. 앞 티켓이 통과하기 전에는 다음 티켓을 시작하지 않아요)
+                (T2, T3도 같은 순서. 의존하는 앞 티켓이 통과한 뒤에 시작해요)
 Claude(Sonnet)  T1~T3를 한 번에 최종 확인 → 「완료」 또는 「미검증」 보고
 ```
 
@@ -43,6 +43,7 @@ Claude(Sonnet)  T1~T3를 한 번에 최종 확인 → 「완료」 또는 「미
 티켓 하나당 지시서 하나예요. `~/.claude/codex-instruction-template.md`를 `tmp/briefs/<기능>-T<n>.md`로 채워요.
 
 - 스펙 경로와 이 티켓의 경계 행을 그대로 옮겨요.
+- 기존 변경과 구분할 수 있도록 이 티켓의 리뷰 대상과 비교 기준을 적어요.
 - 참조하는 파일·심볼은 실제로 Read한 것만 적어요.
 - 검증 커맨드는 AGENTS.md 「기본」 단계 중 바뀌는 쪽 것을 그대로 넣어요.
 - 「알려진 지뢰」에는 아래 「이 레포에서 확인한 지뢰」 중 해당하는 것만 넣어요.
@@ -70,13 +71,13 @@ codex exec -m gpt-6.1-terra -s workspace-write \
   -c 'sandbox_workspace_write.writable_roots=["/Users/jieunsse/.gradle"]' \
   -c 'sandbox_workspace_write.network_access=true' \
   -C /Users/jieunsse/jieunsse/dev/adflow-new \
-  "먼저 AGENTS.md를 읽어라. docs/specs/<기능>.md와 tmp/briefs/<기능>-T<n>.md를 기준으로 이 티켓의 변경(스테이징되지 않은 변경: git diff, git status의 새 파일)을 AGENTS.md 「리뷰할 때」대로 리뷰하고, 결과를 tmp/reviews/<기능>-T<n>.md에만 써라. 다른 파일은 고치지 마라."
+  "먼저 AGENTS.md를 읽어라. docs/specs/<기능>.md와 tmp/briefs/<기능>-T<n>.md에 명시된 범위를 AGENTS.md 「리뷰할 때」대로 리뷰하고, 결과를 tmp/reviews/<기능>-T<n>.md에만 써라. 다른 파일은 고치지 마라."
 ```
 
 - Terra는 리뷰만 해요. 고치는 일은 3단계의 Luna가 해요. 리뷰한 쪽이 고치면 그 수정을 아무도 리뷰하지 않게 되기 때문이에요.
 - Claude는 리뷰 파일 맨 위의 판정만 읽어요. 「통과」면 다음으로, 「수정 필요」면 Luna에게 돌려보내요. 같은 지적이 두 번 반복되면 Claude가 지시서나 스펙이 애매한지 확인해요.
-- 티켓이 통과하면 Claude가 `git add -A`로 그 티켓의 변경을 스테이징해요. 커밋은 하지 않아요. 그래야 다음 티켓 리뷰에서 앞 티켓 변경이 섞이지 않아요. 티켓을 시작할 때 스테이징되지 않은 변경이 남아 있으면 먼저 정리해요.
-- 화면(`apps/web`)을 바꾼 티켓은 통과 뒤에 Claude가 `pnpm build`만 돌려요. Codex 샌드박스에서는 build가 돌지 않아서, 빌드 문제를 기능 끝까지 미루지 않으려는 거예요.
+- 티켓 리뷰 범위는 지시서에 명시해요. 기존 변경과 섞여 구분할 수 없으면 임의로 스테이징하거나 정리하지 말고 보고해요.
+- 화면(`apps/web`)을 바꾼 티켓은 통과 뒤에 Claude가 `pnpm build`만 돌려요. Codex 샌드박스에서는 build가 돌지 않아서, 빌드 문제를 기능 끝까지 미루지 않으려는 거예요. 실패하면 그 티켓을 Luna에게 돌려보내요.
 
 ### 5. 기능 단위 최종 확인 (Sonnet)
 
@@ -84,14 +85,7 @@ codex exec -m gpt-6.1-terra -s workspace-write \
 
 1. 스펙의 완료 조건을 하나씩 대조하고, 티켓 사이의 연결(앞 티켓이 만든 API를 뒤 티켓 화면이 쓰는지 등)을 확인해요.
 2. AGENTS.md 「전체」 검증을 직접 돌려요. Docker·포트가 필요해서 Bash 샌드박스를 끄고 돌려요.
-3. 이번 기능에서 새로 쓴 E2E는 실패를 확인해요. 작업 중인 파일을 건드리지 않도록 별도 폴더를 써요.
-   ```bash
-   git worktree add /tmp/adflow-red <시작 커밋>
-   cp apps/web/e2e/<새 spec 파일> /tmp/adflow-red/apps/web/e2e/
-   (cd /tmp/adflow-red && pnpm install --frozen-lockfile && pnpm --filter web e2e)   # 실패해야 맞아요
-   git worktree remove --force /tmp/adflow-red
-   ```
-   시작 커밋이 없거나 이 방법이 안 되면 그 E2E는 「실패 미확인」으로 보고해요. git stash는 작업 중인 파일을 건드릴 수 있어서 쓰지 않아요.
+3. 이번 기능에서 새로 쓴 E2E는 안전하게 분리된 작업 공간에서 실패를 확인해요. 테스트의 의존 파일과 환경 오류를 구분해 대상 동작 때문에 실패했는지 확인해요. 안전하게 확인할 수 없으면 「실패 미확인」으로 보고해요. 작업 중인 파일을 stash하거나 강제로 지우지 않아요.
 4. 스펙에서 「눈으로 확인」인 경계를 확인해요.
 5. 보안·인증, 돈, 데이터 변경, API 계약이 걸린 변경은 Opus 리뷰로 넘겨요.
 6. 보고해요. 전부 통과하면 「완료」, 하나라도 못 돌렸거나 확인하지 못했으면 「미검증: <항목과 이유>」예요. 리뷰에서 문제를 못 찾은 것은 통과가 아니에요.
@@ -158,6 +152,6 @@ codex exec -m gpt-6.1-terra -s workspace-write \
 Opus 5.5 medium은 사용 한도가 있어서, 틀리면 되돌리는 비용이 큰 일에만 써요. 기준은 「이걸 틀리면 하루가 날아가는가?」예요.
 
 - Opus: 설계 세션(요구 확정·스펙·경계 목록), 최종 확인에서 넘어온 보안·인증·돈·데이터 변경·API 계약 리뷰, 두세 번 고쳐도 안 잡히는 원인 불명 버그.
-- Sonnet 5.5 이하: 지시서 작성, 티켓 뒤 `pnpm build`, 기능 단위 최종 확인, Figma 읽기, 한두 줄 수정, 문서·설정, 서버 켜기.
+- Sonnet 5.5 이하: 지시서 작성, 화면 티켓 뒤 `pnpm build`, 기능 단위 최종 확인, Figma 읽기, 한두 줄 수정, 문서·설정, 서버 켜기.
 - 코드 구현(Luna)과 티켓 리뷰(Terra)는 Codex가 맡아서 Claude 한도를 쓰지 않아요.
 - 설계가 끝나면 세션을 닫아요.
