@@ -65,14 +65,14 @@ Spring Modulith 기준으로 패키지 하나가 모듈 하나다. 모듈끼리�
 
 | 모듈 | 하는 일 |
 |---|---|
-| `workspace` | 가입·로그인, 워크스페이스, 구성원과 역할 |
+| `workspace` → `team` | 가입·로그인, 팀, 구성원과 역할(팀장·게재 담당·검토 담당), 고객사 기본 모델. 모듈·표 이름을 `team`으로 바꾸는 일은 백엔드 첫 티켓에서 한다 (ADR 0001) |
 | `brand` | 브랜드·상품 정보. 상품 URL을 읽어 정보를 정리하는 일 포함 |
 | `experiment` | 실험·소재·판정. 핵심 도메인이다 |
 | `learning` | 배운 것 기록, 다음 실험 제안 |
 | `creative` | AI로 카피·이미지 만들기 |
 | `meta` | Meta 계정 연결, 캠페인 게재, 성과 가져오기 |
 | `job` | 작업 큐와 스케줄러 |
-| `demo` | 데모 워크스페이스, 성과 시뮬레이터, 빨리 감기 |
+| `demo` | 데모 팀, 성과 시뮬레이터, 빨리 감기 |
 
 ### 모듈 사이 흐름의 예
 
@@ -80,7 +80,7 @@ Spring Modulith 기준으로 패키지 하나가 모듈 하나다. 모듈끼리�
 2. `job`이 정해진 주기마다 성과 수집 작업을 만든다.
 3. 성과 수집은 `PerformanceSource` 인터페이스로 숫자를 가져온다.
    - 실제 광고 계정이면 Meta 성과 API를 쓴다.
-   - 샌드박스 계정이나 데모 워크스페이스면 성과 시뮬레이터를 쓴다.
+   - 샌드박스 계정이나 데모 팀면 성과 시뮬레이터를 쓴다.
 4. `experiment`가 판정을 계산하고, 판정이 나오면 `VerdictReached` 이벤트를 낸다.
 5. 사용자가 판정을 확정하면 `learning`이 배운 것을 만든다.
 
@@ -101,10 +101,11 @@ Meta 샌드박스 계정은 광고를 만들 수는 있지만 성과 숫자를 �
 
 ```
 users             가입한 사람
-workspaces        회사 단위. 데모 워크스페이스 여부 표시
-memberships       users ↔ workspaces, 역할(admin·member)
-meta_connections  워크스페이스의 Meta 토큰(암호화), 광고 계정 ID, 샌드박스 여부
-brands            workspace_id, 이름, 톤, 타깃 설명
+teams             대행사 조직 하나. 데모 팀 여부 표시 (지금 코드는 workspaces, 백엔드 첫 티켓에서 바꾼다)
+memberships       users ↔ teams, 역할(팀장·게재 담당·검토 담당)
+clients           team_id, 고객사 이름, 영업 단계 (1차는 화면만. 표는 백엔드 범위가 정해지면 만든다)
+meta_connections  브랜드의 Meta 토큰(암호화), 광고 계정 ID, 샌드박스 여부
+brands            client_id, 이름, 톤, 타깃 설명, 한 달 예산 상한
 products          brand_id, 이름, 가격, 특징, 원본 URL, 이미지
 experiments       brand_id, 질문, 바꾸는 요소(lever), 목표, 예산, 기간, 상태, 기준 소재 ID
 variants          experiment_id, 카피, 이미지, Meta 광고 ID
@@ -125,7 +126,7 @@ jobs              종류, 대상 ID, 상태, 시도 횟수, 다음 실행 시각
 
 - 로그인은 Facebook 로그인 하나다. 같은 동의 화면에서 광고 권한(`ads_management`)도 함께 받는다.
 - Spring Security가 OAuth 처리를 맡는다. 로그인 상태는 HttpOnly 세션 쿠키로 유지하고, 세션은 DB에 저장한다(Spring Session JDBC).
-- 「데모로 둘러보기」 버튼을 누르면 손님 계정과 시드 데이터가 든 데모 워크스페이스가 만들어진다. 손님 데이터는 24시간 뒤 지운다.
+- 「데모로 둘러보기」 버튼을 누르면 손님 계정과 시드 데이터가 든 데모 팀가 만들어진다. 손님 데이터는 24시간 뒤 지운다.
 - Meta 앱은 개발 모드로 둔다. 개발 모드에서는 앱에 테스터로 등록한 사람만 Facebook 로그인을 쓸 수 있다. 포트폴리오를 보는 사람은 데모로 둘러보면 되므로 앱 심사는 받지 않는다.
 
 ## 7. 배포
