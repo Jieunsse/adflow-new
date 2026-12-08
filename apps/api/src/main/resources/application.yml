@@ -12,6 +12,18 @@ spring:
       ddl-auto: validate
   jackson:
     default-property-inclusion: non_null
+  session:
+    cookie:
+      name: SESSION
+      http-only: true
+      same-site: lax
+    jdbc:
+      initialize-schema: never
+    table-name: spring_session
+    cleanup-cron: "0 * * * * *"
+  security:
+    filter:
+      dispatcher-types: request,async,error
 
 springdoc:
   api-docs:
@@ -25,6 +37,8 @@ management:
         include: health
 
 adflow:
+  auth:
+    dev-login: false
   # 외부 연동 구현 선택. 1차는 mock 만 있다. 실제 구현을 넣으면 real 로 바꾼다.
   integrations:
     meta: mock

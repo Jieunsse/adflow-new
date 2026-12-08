@@ -1,1 +1,58 @@
 @import "tailwindcss";
+
+@theme {
+  --color-fg-strong: #141414;
+  --color-fg-default: #141414;
+  --color-fg-muted: #6b6965;
+  --color-fg-subtle: #6b6965;
+  --color-fg-on-primary: #ffffff;
+  --color-bg-canvas: #ffffff;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f2f2f0;
+  --color-line-subtle: #e4e2de;
+  --color-line-default: #e4e2de;
+  --color-line-strong: #cfcdc8;
+  --color-primary-default: #2b5fd9;
+  --color-primary-soft: #f2f6fe;
+  --color-neutral-50: #f2f2f0;
+  --color-neutral-900: #141414;
+  --color-status-blocked-fg: #9e4540;
+  --color-status-blocked-solid: #9e4540;
+  --color-status-blocked-chip: #fbeeec;
+  --color-status-waiting-fg: #8a580e;
+  --color-status-waiting-chip: #fbf2e2;
+  --color-status-waiting-solid: #8a580e;
+  --color-status-quiet-fg: #141414;
+  --color-status-quiet-chip: #f2f2f0;
+  --color-status-progress-solid: #1f6f6b;
+  --color-status-done-solid: #2f754c;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+}
+
+@theme inline {
+  --font-sans: var(--font-noto-sans-kr);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  --space-0: 0px;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 20px;
+  --space-7: 24px;
+  --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 48px;
+  --space-11: 64px;
+}
+
+body {
+  background: var(--color-bg-canvas);
+  color: var(--color-fg-default);
+}

@@ -1,0 +1,58 @@
+import { expect, test } from "@playwright/test";
+import { enterDemo } from "./demo-login";
+
+test("redirects unauthenticated app visitors and shows the signed-in member", async ({ page }) => {
+  await page.goto("/app");
+  await expect(page).toHaveURL(/\/$/);
+  await enterDemo(page);
+  await expect(page.getByText("김지은", { exact: true })).toBeVisible();
+  await expect(page.getByText("팀장", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /모모커피/ }).click();
+  await expect(page.getByRole("button", { name: /내 담당 브랜드 전체/ })).toBeVisible();
+  const assigned = page.locator("section").filter({ has: page.getByRole("heading", { name: "내 담당", exact: true }) });
+  const others = page.locator("section").filter({ has: page.getByRole("heading", { name: "다른 브랜드", exact: true }) });
+  await expect(assigned.getByText("모모커피", { exact: true })).toBeVisible();
+  await expect(assigned.getByText("하루공방", { exact: true })).toBeVisible();
+  await expect(assigned.getByText("오늘의꽃", { exact: true })).toBeVisible();
+  await expect(others.getByText("숲속베이커리", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /내 담당 브랜드 전체/ }).click();
+  await page.getByRole("link", { name: "광고 실험" }).click();
+  await expect(page.getByRole("button", { name: /모모커피/ })).toBeVisible();
+  await page.getByRole("button", { name: /모모커피/ }).click();
+  await expect(page.getByRole("button", { name: /내 담당 브랜드 전체/ })).toBeDisabled();
+  await page.locator("aside > button").click();
+  await page.getByRole("link", { name: "오늘 할 일" }).click();
+  await expect(page.locator("aside > button", { hasText: "모모커피" })).toBeVisible();
+  await page.locator("aside > button").click();
+  await page.locator("aside > div.absolute").getByRole("button", { name: /내 담당 브랜드 전체/ }).click();
+  await page.locator("aside > button").click();
+  await page.locator("section").filter({ has: page.getByRole("heading", { name: "내 담당", exact: true }) }).getByRole("button", { name: /하루공방/ }).click();
+  await expect(page.getByRole("button", { name: /하루공방/ })).toBeVisible();
+  await page.getByRole("link", { name: "광고 실험" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: /하루공방/ })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "주 메뉴" }).getByText("2", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "주 메뉴" }).getByText("3", { exact: true })).toHaveCount(0);
+});
+
+test("shows demo notifications, saves read state, and opens their app route", async ({ page }) => {
+  await enterDemo(page);
+  await page.getByRole("button", { name: "알림" }).click();
+  const panel = page.getByRole("region", { name: "알림" });
+  await expect(panel.getByText("실험 2건이 게재 승인을 기다려요")).toBeVisible();
+  await expect(panel.getByText("광고비가 하루 예산의 2배를 넘어 멈췄어요")).toBeVisible();
+  await expect(panel.locator("li")).toHaveCount(3);
+  await panel.getByRole("link", { name: /광고비가 하루 예산의 2배를 넘어 멈췄어요/ }).click();
+  await expect(page).toHaveURL(/\/app\/brands$/);
+  await page.goto("/app");
+  await page.getByRole("button", { name: "알림" }).click();
+  await expect(page.getByRole("region", { name: "알림" }).locator("li.bg-primary-soft")).toHaveCount(1);
+  const reopenedPanel = page.getByRole("region", { name: "알림" });
+  await reopenedPanel.getByRole("button", { name: "모두 읽음" }).click();
+  await expect(reopenedPanel.locator("li.bg-primary-soft")).toHaveCount(0);
+  await page.getByRole("button", { name: "알림" }).click();
+  await page.getByRole("button", { name: "알림" }).click();
+  await expect(reopenedPanel.locator("li.bg-primary-soft")).toHaveCount(0);
+  await reopenedPanel.getByRole("link", { name: /실험 2건이 게재 승인을 기다려요/ }).click();
+  await expect(page).toHaveURL(/\/app\/approvals$/);
+});
