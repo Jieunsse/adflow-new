@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { enterDemo } from "./demo-login";
+
+test.beforeEach(async ({ page }) => enterDemo(page));
 
 test("오늘 할 일 홈에 고정된 카드와 요약이 보인다", async ({ page }) => {
   await page.goto("/app");

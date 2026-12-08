@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { enterDemo } from "./demo-login";
+
+test.beforeEach(async ({ page }) => enterDemo(page));
 
 test("/app shows the menu groups and all nine menu items", async ({ page }) => {
   await page.goto("/app");

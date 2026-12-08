@@ -20,8 +20,8 @@ class IntegrationTestFoundationTests extends IntegrationTest {
 
 	@Test
 	@Order(1)
-	void leavesWorkspaceForFollowingTestToClean() {
-		jdbc.update("insert into workspaces (id, name) values (?, ?)", UUID.randomUUID(), "test");
+	void leavesTeamForFollowingTestToClean() {
+		jdbc.update("insert into teams (id, name) values (?, ?)", UUID.randomUUID(), "test");
 		jdbc.update("insert into users (id, display_name) values (?, ?)", UUID.randomUUID(), "test");
 	}
 
